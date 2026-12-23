@@ -1,0 +1,75 @@
+{% extends "shop/base.html" %}
+{% block title %}
+    Оформление заказа
+{% endblock %}
+{% block content %}
+    <div class="checkout-box">
+        <span class="eyebrow">ПОСЛЕДНИЙ ШАГ</span>
+        <h1>Оформление заказа</h1>
+        <div class="checkout-order">
+            {% for x in items %}
+                <div>
+                    <span>{{ x.variant.product.name }} · {{ x.variant.size }} · {{ x.quantity }} шт.</span>
+                    <strong>{{ x.line_total|floatformat:0 }} ₽</strong>
+                </div>
+            {% endfor %}
+            <div class="checkout-total">
+                <span>Итого</span>
+                <strong>{{ total|floatformat:0 }} ₽</strong>
+            </div>
+        </div>
+        <form class="checkout-form" method="post">
+            {% csrf_token %}
+            <label>
+                Имя получателя
+                <input name="recipient_name" required placeholder="Иван Иванов">
+            </label>
+            <label>
+                Телефон
+                <input name="phone" required placeholder="+7 900 000-00-00">
+            </label>
+            <label>
+                Адрес доставки
+                <input name="address" required placeholder="Город, улица, дом, квартира">
+            </label>
+            <button type="submit">Подтвердить заказ →</button>
+        </form>
+    </div>
+    <style>
+        .checkout-box{
+            max-width:760px;
+            background:#fff;
+            padding:30px;
+            border-radius:22px}
+            .checkout-box h1{
+                margin-top:8px}
+                .checkout-order{
+                    border-top:1px solid #eee;
+                    border-bottom:1px solid #eee;
+                    padding:14px 0;
+                    margin:20px 0}
+                    .checkout-order>div{
+                        display:flex;
+                        justify-content:space-between;
+                        gap:15px;
+                        padding:8px 0;
+                        color:#626574}
+                        .checkout-total{
+                            font-weight:700;
+                            color:#20232d!important}
+                            .checkout-form{
+                                display:grid;
+                                gap:15px;
+                                max-width:560px}
+                                .checkout-form label{
+                                    display:grid;
+                                    gap:7px;
+                                    color:#626574;
+                                    font-size:13px}
+                                    .checkout-form input{
+                                        width:100%;
+                                        box-sizing:border-box}
+                                        .checkout-form button{
+                                            width:max-content}
+    </style>
+{% endblock %}

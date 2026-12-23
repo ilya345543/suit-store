@@ -1,0 +1,137 @@
+{% extends "shop/base.html" %}
+{% block content %}
+    <div class="manage-orders">
+        <span class="eyebrow">ПАНЕЛЬ АДМИНИСТРАТОРА</span>
+        <h1>Заказы покупателей</h1>
+        {% for value,label,group in status_groups %}
+            <details class="status-column" open>
+                <summary>
+                    <span>{{ label }}</span>
+                    <b>{{ group|length }}</b>
+                    <em>Скрыть</em>
+                </summary>
+                <div class="status-content">
+                    {% for o in group %}
+                        <article class="manage-order">
+                            <div class="manage-order-head">
+                                <strong>Заказ №{{ o.id }}</strong>
+                                <span>{{ o.created_at|date:"d.m.Y H:i" }}</span>
+                            </div>
+                            <p class="customer">
+                                Покупатель:
+                                <b>{{ o.user.username }}</b>
+                                {% if o.recipient_name %}
+                                    · {{ o.recipient_name }}
+                                {% endif %}
+                            </p>
+                            {% for x in o.items.all %}
+                                <p class="manage-item">{{ x.product.name }} · {{ x.size }} · {{ x.quantity }} шт.</p>
+                            {% endfor %}
+                            <div class="manage-order-bottom">
+                                <strong>{{ o.total_price|floatformat:0 }} ₽</strong>
+                                <form method="post" action="{% url 'owner_status' o.id %}">
+                                    {% csrf_token %}
+                                    <select name="status" aria-label="Статус заказа">
+                                        {% for status_value,status_label in statuses %}
+                                            <option value="{{ status_value }}" {% if o.status == status_value %}selected{% endif %}>{{ status_label }}</option>
+                                        {% endfor %}
+                                    </select>
+                                    <button>Переместить</button>
+                                </form>
+                            </div>
+                        </article>
+                    {% empty %}
+                        <p class="status-empty">Заказов в этом статусе нет.</p>
+                    {% endfor %}
+                </div>
+            </details>
+        {% endfor %}
+    </div>
+    <style>
+        .manage-orders{
+            max-width:1060px}
+            .manage-orders>h1{
+                margin-top:8px}
+                .status-column{
+                    background:#f5f4f1;
+                    border-radius:20px;
+                    padding:20px;
+                    margin:18px 0}
+                    .status-column summary{
+                        display:flex;
+                        align-items:center;
+                        gap:12px;
+                        cursor:pointer;
+                        list-style:none;
+                        font-size:20px}
+                        .status-column summary::-webkit-details-marker{
+                            display:none}
+                            .status-column summary b{
+                                background:#20232d;
+                                color:#fff;
+                                border-radius:999px;
+                                min-width:28px;
+                                text-align:center;
+                                padding:5px 8px;
+                                font-size:12px}
+                                .status-column summary em{
+                                    margin-left:auto;
+                                    color:#777b86;
+                                    font-style:normal;
+                                    font-size:13px}
+                                    .status-column:not([open]) summary em{
+                                        font-size:0}
+                                        .status-column:not([open]) summary em:after{
+                                            content:"Показать";
+                                            font-size:13px}
+                                            .status-content{
+                                                padding-top:12px}
+                                                .manage-order{
+                                                    background:#fff;
+                                                    border-radius:15px;
+                                                    padding:18px;
+                                                    margin:10px 0;
+                                                    box-shadow:0 3px 14px rgba(30,34,40,.05)}
+                                                    .manage-order-head,.manage-order-bottom{
+                                                        display:flex;
+                                                        justify-content:space-between;
+                                                        align-items:center;
+                                                        gap:15px}
+                                                        .manage-order-head span,.customer{
+                                                            color:#858995;
+                                                            font-size:13px}
+                                                            .customer{
+                                                                margin:12px 0 8px}
+                                                                .manage-item{
+                                                                    margin:6px 0;
+                                                                    color:#505462;
+                                                                    font-size:14px}
+                                                                    .manage-order-bottom{
+                                                                        border-top:1px solid #eee;
+                                                                        margin-top:14px;
+                                                                        padding-top:14px}
+                                                                        .manage-order-bottom strong{
+                                                                            font-size:18px}
+                                                                            .manage-order-bottom form{
+                                                                                display:flex;
+                                                                                gap:8px;
+                                                                                margin:0}
+                                                                                .manage-order-bottom select{
+                                                                                    padding:9px 10px}
+                                                                                    .manage-order-bottom button{
+                                                                                        padding:9px 13px}
+                                                                                        .status-empty{
+                                                                                            color:#8b8e98;
+                                                                                            font-size:13px;
+                                                                                            margin:10px 0}
+                                                                                            @media(max-width:650px){
+                                                                                                .manage-order-head,.manage-order-bottom{
+                                                                                                    align-items:flex-start;
+                                                                                                    flex-direction:column}
+                                                                                                    .manage-order-bottom form{
+                                                                                                        width:100%}
+                                                                                                        .manage-order-bottom select{
+                                                                                                            flex:1}
+                                                                                                        }
+    </style>
+{% endblock %}

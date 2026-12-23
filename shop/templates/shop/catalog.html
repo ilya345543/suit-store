@@ -1,0 +1,113 @@
+{% extends "shop/base.html" %}
+{% load static %}
+{% block title %}
+    Мужские костюмы — SUIT STORE
+{% endblock %}
+{% block content %}
+    <section class="catalog-hero">
+        <div class="hero-copy">
+            <span class="eyebrow">КОЛЛЕКЦИЯ SUIT STORE</span>
+            <h1>
+                Стиль начинается
+                <br>
+                с правильного костюма
+                <span>.</span>
+            </h1>
+            <p>Мужские костюмы для важных встреч, особенных событий и каждого дня.</p>
+            <a class="hero-link" href="#catalog">
+                Смотреть коллекцию
+                <span>↓</span>
+            </a>
+        </div>
+        <div class="hero-side">
+            <span>
+                TIMELESS
+                <br>
+                STYLE</span>
+            <i>01 / MEN'S COLLECTION</i>
+        </div>
+    </section>
+    <section id="catalog" class="catalog-section">
+        <div class="section-heading">
+            <div>
+                <span class="eyebrow">ПОДБЕРИТЕ СВОЙ ОБРАЗ</span>
+                <h2>Каталог костюмов</h2>
+            </div>
+            <span class="section-note">КОЛЛЕКЦИЯ ДЛЯ НЕГО</span>
+        </div>
+        <form class="filters" method="get">
+            <label>
+                <span>Цена от</span>
+                <input name="price_from" type="number" min="0" placeholder="0 р." value="{{ request.GET.price_from }}">
+            </label>
+            <label>
+                <span>Цена до</span>
+                <input name="price_to" type="number" min="0" placeholder="Любая" value="{{ request.GET.price_to }}">
+            </label>
+            <label>
+                <span>Цвет</span>
+                <select name="color">
+                    <option value="">Все цвета</option>
+                    {% for c in colors %}
+                        <option value="{{ c.id }}" {% if request.GET.color == c.id|stringformat:"s" %}selected{% endif %}>{{ c.name }}</option>
+                    {% endfor %}
+                </select>
+            </label>
+            <label>
+                <span>Размер</span>
+                <select name="size">
+                    <option value="">Все размеры</option>
+                    {% for s in sizes %}
+                        <option value="{{ s.name }}" {% if request.GET.size == s.name %}selected{% endif %}>{{ s.name }}</option>
+                    {% endfor %}
+                </select>
+            </label>
+            <button type="submit">Показать</button>
+            <a class="reset-link" href="{% url 'catalog' %}">Сбросить</a>
+        </form>
+        <div class="grid">
+            {% for p in products %}
+                <a class="card" href="{% url 'product' p.id %}">
+                    <div class="card-image">
+                        {% with photo=p.images.first %}
+                            {% if photo %}
+                                <img src="{{ photo.image.url }}" alt="{{ p.name }}">
+                            {% elif p.default_photo %}
+                                <img src="{% static p.default_photo %}" alt="{{ p.name }}">
+                            {% else %}
+                                <div class="placeholder">
+                                    <span>SUIT STORE</span>
+                                </div>
+                            {% endif %}
+                        {% endwith %}
+                        <span class="image-label">SUIT STORE</span>
+                    </div>
+                    <div class="info">
+                        <div class="product-meta">
+                            <span>{{ p.color }}</span>
+                            <span>МУЖСКАЯ КОЛЛЕКЦИЯ</span>
+                        </div>
+                        <h3>{{ p.name }}</h3>
+                        <div class="card-bottom">
+                            <b>
+                                {{ p.price }}
+                                <small>р.</small>
+                            </b>
+                            <span>
+                                Подробнее
+                                <i>↗</i>
+                            </span>
+                        </div>
+                    </div>
+                </a>
+            {% empty %}
+                <div class="empty-state">
+                    <span class="empty-icon">⌕</span>
+                    <h3>Ничего не найдено</h3>
+                    <p>Попробуйте изменить параметры фильтрации.</p>
+                    <a href="{% url 'catalog' %}">Сбросить фильтры</a>
+                </div>
+            {% endfor %}
+        </div>
+    </section>
+{% endblock %}

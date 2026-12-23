@@ -1,0 +1,34 @@
+{% extends "shop/base.html" %}
+{% block content %}
+    <section class="formbox wide">
+        <span class="eyebrow">КАТАЛОГ</span>
+        <h1>{{ title }}</h1>
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            {{ form.as_p }}
+            {% if not product %}
+                <p>
+                    <label>
+                        Количество на складе</label>
+                    <input type="number" min="0" name="initial_stock" value="0">
+                </p>
+            {% endif %}
+            <p>
+                <label>
+                    Фотография костюма</label>
+                <input type="file" name="image" accept="image/*">
+            </p>
+            {% if product %}
+                <h3>Остатки по размерам</h3>
+                {% for v in product.variants.all %}
+                    <p>
+                        <label>
+                            {{ v.size }}</label>
+                        <input type="number" min="0" name="stock_{{ v.size.name }}" value="{{ v.stock }}">
+                    </p>
+                {% endfor %}
+            {% endif %}
+            <button>Сохранить костюм</button>
+        </form>
+    </section>
+{% endblock %}

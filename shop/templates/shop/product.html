@@ -1,0 +1,194 @@
+{% extends "shop/base.html" %}
+{% load static %}
+{% block title %}
+    {{ product.name }} — SUIT STORE
+{% endblock %}
+{% block content %}
+    <style>
+        .back-to-catalog{
+            display:block;
+            width:max-content;
+            margin:0 0 24px;
+            color:#686d79;
+            text-decoration:none;
+            font-size:14px}
+            .back-to-catalog:hover{
+                color:#20232d}
+                .product-detail{
+                    display:grid;
+                    grid-template-columns:minmax(320px, .85fr) minmax(400px,1fr);
+                    gap:64px;
+                    align-items:start;
+                    max-width:1180px;
+                    margin:0 auto}
+                    .product-gallery{
+                        background:#e8e4dc;
+                        border-radius:18px;
+                        overflow:hidden;
+                        box-shadow:0 12px 30px rgba(35,32,28,.08)}
+                        .product-gallery img{
+                            display:block;
+                            width:100%;
+                            height:min(680px,72vh);
+                            object-fit:cover}
+                            .product-info{
+                                padding:24px 0}
+                                .product-info .eyebrow{
+                                    margin-bottom:14px}
+                                    .product-info h1{
+                                        font-size:clamp(38px,4vw,62px);
+                                        line-height:1.04;
+                                        letter-spacing:-2.5px;
+                                        margin:0 0 22px}
+                                        .product-color{
+                                            font-size:15px;
+                                            color:#777b86;
+                                            margin:0 0 18px}
+                                            .product-price{
+                                                display:flex;
+                                                align-items:baseline;
+                                                gap:8px;
+                                                width:max-content;
+                                                background:#20232d;
+                                                color:#fff;
+                                                border-radius:12px;
+                                                padding:14px 20px;
+                                                font-size:34px;
+                                                font-weight:800;
+                                                letter-spacing:-1px;
+                                                margin-bottom:30px}
+                                                .product-price small{
+                                                    font-size:17px;
+                                                    font-weight:500;
+                                                    letter-spacing:0}
+                                                    .product-separator{
+                                                        height:1px;
+                                                        background:#e4e0da;
+                                                        margin-bottom:24px}
+                                                        .product-info h3{
+                                                            font-size:18px;
+                                                            margin:0 0 14px}
+                                                            .product-form{
+                                                                display:grid;
+                                                                grid-template-columns:1fr 140px;
+                                                                gap:12px;
+                                                                align-items:end}
+                                                                .product-form select,.product-form input{
+                                                                    height:54px;
+                                                                    width:100%;
+                                                                    box-sizing:border-box}
+                                                                    .product-form label{
+                                                                        display:grid;
+                                                                        gap:7px;
+                                                                        color:#777b86;
+                                                                        font-size:12px}
+                                                                        .product-form button{
+                                                                            grid-column:1/-1;
+                                                                            height:54px;
+                                                                            border-radius:10px;
+                                                                            font-size:15px;
+                                                                            display:flex;
+                                                                            align-items:center;
+                                                                            justify-content:space-between}
+                                                                            .product-note{
+                                                                                display:flex;
+                                                                                gap:12px;
+                                                                                border-top:1px solid #e4e0da;
+                                                                                margin-top:30px;
+                                                                                padding-top:18px;
+                                                                                color:#777b86;
+                                                                                font-size:13px}
+                                                                                .product-note span{
+                                                                                    color:#aa8550;
+                                                                                    font-size:18px}
+                                                                                    @media(max-width:800px){
+                                                                                        .back-to-catalog{
+                                                                                            display:block;
+                                                                                            width:max-content;
+                                                                                            margin:0 0 24px;
+                                                                                            color:#686d79;
+                                                                                            text-decoration:none;
+                                                                                            font-size:14px}
+                                                                                            .back-to-catalog:hover{
+                                                                                                color:#20232d}
+                                                                                                .product-detail{
+                                                                                                    grid-template-columns:1fr;
+                                                                                                    gap:28px}
+                                                                                                    .product-gallery img{
+                                                                                                        height:520px}
+                                                                                                        .product-info{
+                                                                                                            padding:0}
+                                                                                                            .product-info h1{
+                                                                                                                font-size:42px}
+                                                                                                            }
+    </style>
+    <a class="back-to-catalog" href="{% url 'catalog' %}">← Вернуться в каталог</a>
+    <div class="product-detail">
+        <div class="product-gallery">
+            {% with photo=product.images.first %}
+                {% if photo %}
+                    <img src="{{ photo.image.url }}" alt="{{ product.name }}">
+                {% elif product.default_photo %}
+                    <img src="{% static product.default_photo %}" alt="{{ product.name }}">
+                {% else %}
+                    <div class="placeholder">
+                        <span>SUIT STORE</span>
+                    </div>
+                {% endif %}
+            {% endwith %}
+        </div>
+        <section class="product-info">
+            <span class="eyebrow">МУЖСКАЯ КОЛЛЕКЦИЯ</span>
+            <h1>{{ product.name }}</h1>
+            <p class="product-color">Цвет: {{ product.color }}</p>
+            <div class="product-price">
+                {{ product.price|floatformat:0 }}
+                <small>₽</small>
+            </div>
+            <div class="product-separator">
+            </div>
+            <h3>Выберите размер</h3>
+            {% if user.is_authenticated %}
+                <form method="post" id="add-form" class="product-form">
+                    {% csrf_token %}
+                    <select name="variant" required>
+                        <option value="">Выберите размер</option>
+                        {% for v in product.variants.all %}
+                            <option value="{{ v.id }}" {% if not v.stock %}disabled{% endif %}>
+                                {{ v.size }}
+                                {% if not v.stock %}
+                                    — нет в наличии
+                                {% endif %}
+                            </option>
+                        {% endfor %}
+                    </select>
+                    <label>
+                        Количество
+                        <input type="number" name="quantity" value="1" min="1">
+                    </label>
+                    <button>
+                        Добавить в корзину
+                        <span>→</span>
+                    </button>
+                </form>
+                <script>
+                    document.getElementById('add-form').addEventListener('submit',function(e){
+                        e.preventDefault();
+                        const id=this.querySelector('[name=variant]').value;
+                        if(id){
+                            this.action='/cart/add/'+id+'/';
+                            this.submit();
+                        }
+                    }
+                    );
+                </script>
+            {% else %}
+                <p>Войдите, чтобы добавить товар в корзину.</p>
+            {% endif %}
+            <div class="product-note">
+                <span>✦</span>
+                <p>Выберите размер и добавьте костюм в корзину.</p>
+            </div>
+        </section>
+    </div>
+{% endblock %}

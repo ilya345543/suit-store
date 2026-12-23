@@ -1,0 +1,68 @@
+<!doctype html>
+{% load static %}
+<html lang="ru">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>
+            {% block title %}
+                SUIT STORE
+            {% endblock %}
+        </title>
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+        <link rel="stylesheet" href="{% static 'shop/style.css' %}">
+    </head>
+    <body>
+        <div class="topline">
+            МУЖСКАЯ КЛАССИКА · КОСТЮМЫ НА КАЖДЫЙ СЛУЧАЙ
+        </div>
+        <header class="site-header">
+            <a class="brand" href="{% url 'catalog' %}">
+                <span class="brand-mark">S</span>
+                <span>
+                    SUIT<span class="brand-light">STORE</span>
+                    <small>МУЖСКОЙ ГАРДЕРОБ</small>
+                </span>
+            </a>
+            <nav>
+                {% if user.is_staff %}
+                    <a href="{% url 'owner_products' %}">Каталог</a>
+                    <a href="{% url 'owner' %}">Управление</a>
+                {% else %}
+                    <a href="{% url 'catalog' %}">Каталог</a>
+                    {% if user.is_authenticated %}
+                        <a href="{% url 'cart' %}">
+                            Корзина
+                            {% if cart_count %}
+                                <span class="cart-badge" aria-label="Товаров в корзине: {{ cart_count }}">{{ cart_count }}</span>
+                            {% endif %}
+                        </a>
+                        <a href="{% url 'orders' %}">Мои заказы</a>
+                    {% endif %}
+                {% endif %}
+                {% if user.is_authenticated %}
+                    <a class="nav-account" href="{% url 'logout' %}">Выйти</a>
+                {% else %}
+                    <a class="nav-account" href="{% url 'login' %}">Войти</a>
+                    <a class="nav-register" href="{% url 'register' %}">Регистрация</a>
+                {% endif %}
+            </nav>
+        </header>
+        <main>
+            {% for m in messages %}
+                <p class="notice {{ m.tags }}" role="{% if m.level_tag == 'error' %}alert{% else %}status{% endif %}">{{ m }}</p>
+            {% endfor %}
+            {% block content %}
+            {% endblock %}
+        </main>
+        <footer>
+            <div class="footer-inner">
+                <a class="footer-brand" href="{% url 'catalog' %}">SUIT STORE</a>
+                <span>Мужские костюмы · Стиль вне времени</span>
+                <span>© SUIT STORE</span>
+            </div>
+        </footer>
+    </body>
+</html>

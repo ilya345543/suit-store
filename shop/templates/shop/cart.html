@@ -1,0 +1,186 @@
+{% extends "shop/base.html" %}
+{% load static %}
+{% block title %}
+    Корзина
+{% endblock %}
+{% block content %}
+    <style>
+        .market-cart{
+            max-width:1330px;
+            background:#fff;
+            border-radius:24px;
+            padding:28px 30px;
+            margin:18px auto;
+            box-shadow:0 2px 12px rgba(30,34,60,.03)}
+            .market-cart h1{
+                margin:0 0 24px;
+                font-size:26px;
+                color:#171923}
+                .market-item{
+                    display:grid;
+                    grid-template-columns:136px minmax(0,1fr) auto;
+                    gap:22px;
+                    align-items:start;
+                    padding:0 0 20px;
+                    margin-bottom:20px;
+                    border-bottom:1px solid #eee}
+                    .market-thumb{
+                        display:block;
+                        width:136px;
+                        height:176px;
+                        border-radius:14px;
+                        overflow:hidden;
+                        background:#eee}
+                        .market-thumb img{
+                            width:100%;
+                            height:100%;
+                            object-fit:cover}
+                            .market-info{
+                                min-height:176px;
+                                display:flex;
+                                flex-direction:column}
+                                .market-info h3{
+                                    margin:4px 0 8px;
+                                    font-size:18px;
+                                    font-weight:500;
+                                    color:#626574}
+                                    .market-info p{
+                                        color:#777b8a;
+                                        margin:0;
+                                        font-size:14px;
+                                        line-height:1.55}
+                                        .market-price{
+                                            text-align:right;
+                                            font-size:23px;
+                                            font-weight:700;
+                                            color:#20232d;
+                                            white-space:nowrap;
+                                            padding-top:4px}
+                                            .market-controls{
+                                                display:flex;
+                                                align-items:center;
+                                                width:166px;
+                                                height:48px;
+                                                margin-top:auto;
+                                                background:#f6f5f9;
+                                                border-radius:14px;
+                                                overflow:hidden}
+                                                .market-controls form{
+                                                    margin:0}
+                                                    .market-controls button{
+                                                        width:48px;
+                                                        height:48px;
+                                                        padding:0;
+                                                        background:transparent;
+                                                        color:#555966;
+                                                        font-size:23px}
+                                                        .market-controls span{
+                                                            width:70px;
+                                                            text-align:center;
+                                                            color:#262731;
+                                                            font-size:17px}
+                                                            .market-remove{
+                                                                margin-left:14px;
+                                                                color:#9296a4;
+                                                                font-size:21px;
+                                                                text-decoration:none}
+                                                                .market-actions{
+                                                                    display:flex;
+                                                                    align-items:center;
+                                                                    margin-top:auto;
+                                                                    gap:12px;
+                                                                    flex-wrap:wrap}
+                                                                    .market-actions form{
+                                                                        margin:0}
+                                                                        .market-controls{
+                                                                            margin-top:0}
+                                                                            .market-remove{
+                                                                                margin:0;
+                                                                                background:#f6f5f9;
+                                                                                color:#626574;
+                                                                                border-radius:10px;
+                                                                                padding:10px 14px}
+                                                                                .market-remove:hover{
+                                                                                    background:#fce5e5;
+                                                                                    color:#a61b1b}
+                                                                                    .market-total{
+                                                                                        margin-top:22px;
+                                                                                        padding-top:20px;
+                                                                                        border-top:1px solid #eee;
+                                                                                        text-align:right;
+                                                                                        font-size:22px;
+                                                                                        font-weight:700}
+                                                                                        @media(max-width:650px){
+                                                                                            .market-cart{
+                                                                                                padding:20px;
+                                                                                                border-radius:18px}
+                                                                                                .market-item{
+                                                                                                    grid-template-columns:82px minmax(0,1fr);
+                                                                                                    gap:14px}
+                                                                                                    .market-thumb{
+                                                                                                        width:82px;
+                                                                                                        height:108px}
+                                                                                                        .market-price{
+                                                                                                            grid-column:2;
+                                                                                                            text-align:left;
+                                                                                                            font-size:20px;
+                                                                                                            padding:0}
+                                                                                                            .market-info{
+                                                                                                                min-height:108px}
+                                                                                                                .market-controls{
+                                                                                                                    width:140px;
+                                                                                                                    height:40px}
+                                                                                                                    .market-controls button{
+                                                                                                                        width:40px;
+                                                                                                                        height:40px}
+                                                                                                                    }
+    </style>
+    <div class="market-cart">
+        <h1>Корзина</h1>
+        {% for x in items %}
+            <div class="market-item">
+                <a class="market-thumb" href="{% url 'product' x.variant.product.id %}">
+                    {% if x.variant.product.default_photo %}
+                        <img src="{% static x.variant.product.default_photo %}" alt="{{ x.variant.product.name }}">
+                    {% endif %}
+                </a>
+                <div class="market-info">
+                    <h3>{{ x.variant.product.name }}</h3>
+                    <p>Размер {{ x.variant.size }} · В наличии {{ x.variant.stock }} шт.</p>
+                    <div class="market-actions">
+                        <div class="market-controls">
+                            <form method="post" action="{% url 'update_cart' x.id %}">
+                                {% csrf_token %}
+                                <input type="hidden" name="quantity" value="{{ x.quantity|add:'-1' }}">
+                                <button aria-label="Уменьшить">−</button>
+                            </form>
+                            <span>{{ x.quantity }}</span>
+                            <form method="post" action="{% url 'update_cart' x.id %}">
+                                {% csrf_token %}
+                                <input type="hidden" name="quantity" value="{{ x.quantity|add:'1' }}">
+                                <button aria-label="Увеличить">+</button>
+                            </form>
+                        </div>
+                        <form method="post" action="{% url 'delete_cart' x.id %}">
+                            {% csrf_token %}
+                            <button class="market-remove" aria-label="Удалить товар">🗑</button>
+                        </form>
+                    </div>
+                </div>
+                <div class="market-price">
+                    {{ x.line_total|floatformat:0 }} ₽
+                </div>
+            </div>
+        {% empty %}
+            <p>Корзина пуста.</p>
+        {% endfor %}
+        {% if items %}
+            <div class="market-total">
+                Итого {{ total|floatformat:0 }} ₽
+            </div>
+            <div class="checkout-actions">
+                <a class="checkout-button" href="{% url 'checkout' %}">Оформить заказ →</a>
+            </div>
+        {% endif %}
+    </div>
+{% endblock %}

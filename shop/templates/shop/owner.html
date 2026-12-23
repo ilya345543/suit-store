@@ -1,0 +1,9 @@
+{% extends "shop/base.html" %}
+{% block content %}
+    <h1>Управление магазином</h1>
+    <div class="ownerlinks">
+        <a href="{% url 'owner_products' %}">Товары: {{ products }}</a>
+        <a href="{% url 'owner_orders' %}">Заказы: {{ orders }}</a>
+        <a href="/admin/">Администрирование</a>
+    </div>
+{% endblock %}
